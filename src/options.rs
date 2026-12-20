@@ -84,6 +84,7 @@ impl<T: Into<PathBuf>> From<T> for InFile {
 }
 
 #[derive(Clone, Debug)]
+#[non_exhaustive]
 /// Options controlling the output of the `optimize` function
 pub struct Options {
     /// Attempt to fix errors when decoding the input file rather than returning an `Err`.

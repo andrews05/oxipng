@@ -8,12 +8,10 @@ use oxipng::{internal_tests::*, *};
 const RGB: u8 = 2;
 const INDEXED: u8 = 3;
 
-fn get_opts(input: &Path) -> (OutFile, oxipng::Options) {
-    let options = oxipng::Options {
-        force: true,
-        filters: indexset! {FilterStrategy::NONE},
-        ..Default::default()
-    };
+fn get_opts(input: &Path) -> (OutFile, Options) {
+    let mut options = Options::default();
+    options.force = true;
+    options.filters = indexset! {FilterStrategy::NONE};
     (OutFile::from_path(input.with_extension("out.png")), options)
 }
 
@@ -33,7 +31,7 @@ fn test_it_converts(
     assert_eq!(png.raw.ihdr.bit_depth, bit_depth_in);
     assert_eq!(png.raw.ihdr.interlaced, !interlace);
 
-    match oxipng::optimize(&InFile::Path(input), &output, &opts) {
+    match optimize(&InFile::Path(input), &output, &opts) {
         Ok(_) => (),
         Err(x) => panic!("{}", x),
     }

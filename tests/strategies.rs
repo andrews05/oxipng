@@ -10,11 +10,9 @@ const RGB: u8 = 2;
 const INDEXED: u8 = 3;
 const RGBA: u8 = 6;
 
-fn get_opts(input: &Path) -> (OutFile, oxipng::Options) {
-    let options = oxipng::Options {
-        force: true,
-        ..Default::default()
-    };
+fn get_opts(input: &Path) -> (OutFile, Options) {
+    let mut options = Options::default();
+    options.force = true;
     (OutFile::from_path(input.with_extension("out.png")), options)
 }
 
@@ -34,7 +32,7 @@ fn test_it_converts(
     assert_eq!(png.raw.ihdr.color_type.png_header_code(), color_type_in);
     assert_eq!(png.raw.ihdr.bit_depth, bit_depth_in);
 
-    match oxipng::optimize(&InFile::Path(input), &output, &opts) {
+    match optimize(&InFile::Path(input), &output, &opts) {
         Ok(_) => (),
         Err(x) => panic!("{}", x),
     }

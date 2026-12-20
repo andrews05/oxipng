@@ -11,13 +11,11 @@ const INDEXED: u8 = 3;
 const GRAYSCALE_ALPHA: u8 = 4;
 const RGBA: u8 = 6;
 
-fn get_opts(input: &Path) -> (OutFile, oxipng::Options) {
+fn get_opts(input: &Path) -> (OutFile, Options) {
     // Level 3 is required to enable all transformations
-    let options = oxipng::Options {
-        force: true,
-        interlace: None,
-        ..oxipng::Options::from_preset(3)
-    };
+    let mut options = Options::from_preset(3);
+    options.force = true;
+    options.interlace = None;
     (OutFile::from_path(input.with_extension("out.png")), options)
 }
 
@@ -36,7 +34,7 @@ fn test_it_converts(
     assert_eq!(png.raw.ihdr.bit_depth, bit_depth_in);
     assert!(png.raw.ihdr.interlaced);
 
-    match oxipng::optimize(&InFile::Path(input), &output, &opts) {
+    match optimize(&InFile::Path(input), &output, &opts) {
         Ok(_) => (),
         Err(x) => panic!("{}", x),
     }

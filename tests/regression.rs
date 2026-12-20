@@ -11,18 +11,16 @@ const INDEXED: u8 = 3;
 const GRAYSCALE_ALPHA: u8 = 4;
 const RGBA: u8 = 6;
 
-fn get_opts(input: &Path) -> (OutFile, oxipng::Options) {
-    let options = oxipng::Options {
-        force: true,
-        filters: indexset! {FilterStrategy::NONE},
-        ..Default::default()
-    };
+fn get_opts(input: &Path) -> (OutFile, Options) {
+    let mut options = Options::default();
+    options.force = true;
+    options.filters = indexset! {FilterStrategy::NONE};
     (OutFile::from_path(input.with_extension("out.png")), options)
 }
 
 fn test_it_converts(
     input: &str,
-    custom: Option<(OutFile, oxipng::Options)>,
+    custom: Option<(OutFile, Options)>,
     color_type_in: u8,
     bit_depth_in: BitDepth,
     color_type_out: u8,
@@ -39,7 +37,7 @@ fn test_it_converts(
     );
     assert_eq!(png.raw.ihdr.bit_depth, bit_depth_in, "test file is broken");
 
-    match oxipng::optimize(&InFile::Path(input), &output, &opts) {
+    match optimize(&InFile::Path(input), &output, &opts) {
         Ok(_) => (),
         Err(x) => panic!("{}", x),
     }

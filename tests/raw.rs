@@ -3,11 +3,10 @@ use std::{path::PathBuf, sync::Arc};
 use oxipng::{internal_tests::*, *};
 
 fn get_opts() -> Options {
-    Options {
-        force: true,
-        filters: indexset! {FilterStrategy::NONE},
-        ..Default::default()
-    }
+    let mut opts = Options::default();
+    opts.force = true;
+    opts.filters = indexset! {FilterStrategy::NONE};
+    opts
 }
 
 fn test_it_converts(input: &str) {

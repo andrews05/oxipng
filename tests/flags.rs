@@ -12,11 +12,9 @@ const RGB: u8 = 2;
 const INDEXED: u8 = 3;
 
 fn get_opts(input: &Path) -> (OutFile, Options) {
-    let options = Options {
-        force: true,
-        filters: indexset! {FilterStrategy::NONE},
-        ..Default::default()
-    };
+    let mut options = Options::default();
+    options.force = true;
+    options.filters = indexset! {FilterStrategy::NONE};
     (OutFile::from_path(input.with_extension("out.png")), options)
 }
 
@@ -25,7 +23,7 @@ fn get_opts(input: &Path) -> (OutFile, Options) {
 fn test_it_converts_callbacks<CBPRE, CBPOST>(
     input: PathBuf,
     output: &OutFile,
-    opts: &oxipng::Options,
+    opts: &Options,
     color_type_in: u8,
     bit_depth_in: BitDepth,
     color_type_out: u8,
@@ -36,10 +34,8 @@ fn test_it_converts_callbacks<CBPRE, CBPOST>(
     CBPOST: FnMut(&PngData),
     CBPRE: FnMut(&PngData),
 {
-    let parse_opts = Options {
-        fix_errors: true,
-        ..Default::default()
-    };
+    let mut parse_opts = Options::default();
+    parse_opts.fix_errors = true;
     let png = PngData::new(&input, &parse_opts).unwrap();
 
     assert_eq!(png.raw.ihdr.color_type.png_header_code(), color_type_in);
@@ -47,7 +43,7 @@ fn test_it_converts_callbacks<CBPRE, CBPOST>(
 
     callback_pre(&png);
 
-    match oxipng::optimize(&InFile::Path(input), output, opts) {
+    match optimize(&InFile::Path(input), output, opts) {
         Ok(_) => (),
         Err(x) => panic!("{}", x),
     }
@@ -74,7 +70,7 @@ fn test_it_converts_callbacks<CBPRE, CBPOST>(
 fn test_it_converts(
     input: PathBuf,
     output: &OutFile,
-    opts: &oxipng::Options,
+    opts: &Options,
     color_type_in: u8,
     bit_depth_in: BitDepth,
     color_type_out: u8,
@@ -370,7 +366,7 @@ fn preserve_attrs() {
         *preserve_attrs = true;
     }
 
-    match oxipng::optimize(&InFile::Path(input), &output, &opts) {
+    match optimize(&InFile::Path(input), &output, &opts) {
         Ok(_) => (),
         Err(x) => panic!("{}", x),
     }
@@ -599,14 +595,9 @@ fn scale_16_trns() {
 
 #[test]
 fn max_size() {
-    let result = oxipng::optimize(
-        &"tests/files/max_size.png".into(),
-        &OutFile::None,
-        &Options {
-            max_decompressed_size: Some(150_000),
-            ..Options::default()
-        },
-    );
+    let mut opts = Options::default();
+    opts.max_decompressed_size = Some(150_000);
+    let result = optimize(&"tests/files/max_size.png".into(), &OutFile::None, &opts);
     assert!(matches!(result, Err(PngError::InflatedDataTooLong(_))));
 }
 

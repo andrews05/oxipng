@@ -44,14 +44,9 @@ fn optimize() {
 
 #[test]
 fn skip_c2pa() {
-    let result = oxipng::optimize(
-        &"tests/files/c2pa-signed.png".into(),
-        &OutFile::None,
-        &Options {
-            strip: StripChunks::Keep(indexset! {*b"caBX"}),
-            ..Options::default()
-        },
-    );
+    let mut opts = Options::default();
+    opts.strip = StripChunks::Keep(indexset! {*b"caBX"});
+    let result = oxipng::optimize(&"tests/files/c2pa-signed.png".into(), &OutFile::None, &opts);
     assert!(matches!(result, Err(PngError::ChunkPreventsChanges(_))));
 }
 
